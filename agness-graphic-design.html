@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGNESS GRAPHIC DESIGN — Studio & Storefront</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Syne"', 'sans-serif'],
+            tech: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            azure: {
+              300: '#7DD3FC',
+              400: '#38BDF8',
+              500: '#0284C7',
+              600: '#0369A1',
+              950: '#061326',
+            },
+            coral: {
+              400: '#FB7185',
+              500: '#FF4D6D',
+              600: '#E11D48',
+            },
+            chalk: {
+              50: '#FFFFFF',
+              100: '#F4F8FC',
+              900: '#080F1E',
+              950: '#040812',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       AGNESS GRAPHIC DESIGN — WHITE, COBALT BLUE & CORAL
+       FRESH LAYOUT & MOTION SYSTEM (distinct from previous builds):
+       1. Sequence-by-Sequence Glowing Neon Shop Sign Preloader (NO bar!)
+       2. Auto-Crossfading + Scroll-Parallax Apparel/Storefront Background
+       3. Rotating Orbit-Frame Logo + Right-Slide Hamburger Drawer
+       4. Diagonal Sweep Page Transitions + Rich Scroll Motion
+       5. Pill-Notch Social Buttons (WhatsApp, TikTok, Instagram, X)
+       6. Clear "← Home" & Page-to-Page Jump Strip on Every View
+       ===================================================================== */
+    :root {
+      --ease-snap: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg: #F4F8FC;
+      --surface: rgba(255, 255, 255, 0.88);
+      --ink: #080F1E;
+      --border: rgba(2, 132, 199, 0.24);
+    }
+
+    html.dark {
+      --bg: #050B16;
+      --surface: rgba(9, 20, 42, 0.85);
+      --ink: #F4F8FC;
+      --border: rgba(56, 189, 248, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    /* ---------- AUTO-CHANGING + SCROLL-PARALLAX BACKGROUND ---------- */
+    #ag-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ag-slide {
+      position: absolute;
+      inset: -6%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: translate3d(0, var(--ag-y, 0px), 0) scale(1.06);
+      transition: opacity 1.8s var(--ease-silk), transform 0.22s linear;
+      filter: saturate(1.12) contrast(1.04);
+    }
+    .ag-slide.active { opacity: 0.22; }
+    html.dark .ag-slide.active { opacity: 0.24; }
+
+    #ag-bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(244,248,252,0.74) 0%, rgba(244,248,252,0.48) 52%, rgba(244,248,252,0.84) 100%);
+    }
+    html.dark #ag-bg-veil {
+      background: linear-gradient(180deg, rgba(5,11,22,0.78) 0%, rgba(6,19,38,0.48) 52%, rgba(5,11,22,0.88) 100%);
+    }
+
+    .ag-glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+    }
+
+    /* Top Scroll Gauge */
+    #ag-gauge {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px; width: 0%;
+      z-index: 9800;
+      background: linear-gradient(90deg, #38BDF8, #FFFFFF, #FF4D6D);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+    }
+
+    /* ---------- 1. SEQUENCE NEON SHOP SIGN PRELOADER (NO BAR!) ---------- */
+    #neon-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #0D2347 0%, #040812 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s ease, transform 0.9s var(--ease-silk), visibility 0.7s ease;
+    }
+    #neon-preloader.done {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .neon-frame {
+      stroke-dasharray: 920;
+      stroke-dashoffset: 920;
+      animation: drawFrame 1.3s var(--ease-silk) 0.1s forwards, frameGlow 2.4s ease-in-out 1.2s infinite;
+    }
+    @keyframes drawFrame { to { stroke-dashoffset: 0; } }
+    @keyframes frameGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px #38BDF8) drop-shadow(0 0 22px #0284C7); }
+      50%      { filter: drop-shadow(0 0 14px #FFFFFF) drop-shadow(0 0 32px #38BDF8); }
+    }
+    .neon-word-1 {
+      opacity: 0;
+      animation: neonIgnite 0.45s ease 0.55s forwards;
+      text-shadow: 0 0 10px #FFFFFF, 0 0 24px #38BDF8, 0 0 46px #0284C7;
+    }
+    .neon-word-2 {
+      opacity: 0;
+      animation: neonIgnite 0.45s ease 1.05s forwards;
+      text-shadow: 0 0 10px #FFD1DC, 0 0 24px #FF4D6D, 0 0 46px #E11D48;
+    }
+    .neon-word-3 {
+      opacity: 0;
+      animation: neonIgnite 0.45s ease 1.5s forwards;
+      text-shadow: 0 0 10px #E0F2FE, 0 0 22px #38BDF8;
+    }
+    @keyframes neonIgnite {
+      0%   { opacity: 0; filter: brightness(0.3); }
+      35%  { opacity: 1; filter: brightness(2.2); }
+      55%  { opacity: 0.45; filter: brightness(0.8); }
+      75%  { opacity: 1; filter: brightness(1.8); }
+      100% { opacity: 1; filter: brightness(1.15); }
+    }
+
+    /* ---------- 2. ANIMATED LOGO ---------- */
+    .ag-orbit { animation: agSpin 9s linear infinite; transform-origin: center; }
+    @keyframes agSpin { to { transform: rotate(360deg); } }
+    .ag-pulse { animation: agBeat 2.6s ease-in-out infinite; }
+    @keyframes agBeat {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50%      { transform: scale(1.09) rotate(-3deg); }
+    }
+
+    /* ---------- 3. DIAGONAL SWEEP PAGE TRANSITION ---------- */
+    #ag-sweep {
+      position: fixed;
+      inset: 0;
+      z-index: 9400;
+      pointer-events: none;
+      background: linear-gradient(125deg, #0284C7, #38BDF8, #FF4D6D);
+      transform: translateX(-105%) skewX(-10deg);
+      transition: transform 0.46s var(--ease-silk);
+    }
+    #ag-sweep.active { transform: translateX(0%) skewX(-10deg); }
+
+    .ag-view { display: none; }
+    .ag-view.active {
+      display: block;
+      animation: agEnter 0.65s var(--ease-snap) forwards;
+    }
+    @keyframes agEnter {
+      from { opacity: 0; transform: translateY(24px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ---------- 4. BUTTONS & PILL-NOTCH SOCIALS ---------- */
+    .ag-btn {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-snap), box-shadow 0.3s ease;
+    }
+    .ag-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 30px -10px rgba(2,132,199,0.45); }
+    .ag-btn:active { transform: scale(0.96); }
+
+    .soc-wa { border-radius: 999px 14px 999px 999px; background: linear-gradient(135deg, #25D366, #075E54); color: #fff; }
+    .soc-tt { border-radius: 14px 999px 999px 999px; background: #080F1E; color: #fff; border: 1.5px solid #38BDF8; }
+    .soc-ig { border-radius: 999px 999px 14px 999px; background: linear-gradient(135deg, #F58529, #DD2A7B, #8134AF); color: #fff; }
+    .soc-x  { border-radius: 999px 999px 999px 14px; background: #0F172A; color: #fff; border: 1.5px solid #FF4D6D; }
+
+    /* ---------- 5. SCROLL REVEALS & CARDS ---------- */
+    .ag-rev { opacity: 0; transform: translateY(32px) scale(0.98); transition: all 0.78s var(--ease-snap); }
+    .ag-rev.on { opacity: 1; transform: translateY(0) scale(1); }
+
+    .ag-card { transition: transform 0.34s var(--ease-snap), border-color 0.25s ease, box-shadow 0.34s ease; }
+    .ag-card:hover { transform: translateY(-8px); border-color: #FF4D6D; box-shadow: 0 22px 44px -14px rgba(2,132,199,0.34); }
+    .ag-card img { transition: transform 0.7s var(--ease-silk); }
+    .ag-card:hover img { transform: scale(1.08); }
+
+    .ag-marquee { display: flex; width: max-content; animation: agRun 28s linear infinite; }
+    .ag-marquee:hover { animation-play-state: paused; }
+    @keyframes agRun { to { transform: translateX(-50%); } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-azure-500 selection:text-white">
+
+  <div id="ag-gauge"></div>
+
+  <!-- AUTO-CHANGING + SCROLL-PARALLAX BACKGROUND (SHOP & APPAREL GRAPHICS) -->
+  <div id="ag-bg-stage" aria-hidden="true">
+    <div class="ag-slide active" style="background-image:url('https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1400&q=80')"></div>
+    <div class="ag-slide" style="background-image:url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1400&q=80')"></div>
+    <div class="ag-slide" style="background-image:url('https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1400&q=80')"></div>
+    <div class="ag-slide" style="background-image:url('https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1400&q=80')"></div>
+  </div>
+  <div id="ag-bg-veil" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       1. GLOWING NEON SHOP SIGN PRELOADER (SEQUENCE BY SEQUENCE, NO BAR)
+       ===================================================================== -->
+  <div id="neon-preloader" aria-label="Loading Agness Graphic Design">
+    <div class="relative px-8 py-9 text-center max-w-xl w-full mx-4">
+      <svg class="w-full h-44 sm:h-52 mx-auto" viewBox="0 0 640 220" fill="none">
+        <rect class="neon-frame" x="18" y="18" width="604" height="184" rx="28" stroke="#38BDF8" stroke-width="4" />
+        <text x="320" y="96" text-anchor="middle" fill="#FFFFFF" font-family="Syne, sans-serif" font-weight="800" font-size="54" letter-spacing="5" class="neon-word-1">AGNESS</text>
+        <text x="320" y="146" text-anchor="middle" fill="#FF4D6D" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="28" letter-spacing="8" class="neon-word-2">GRAPHIC DESIGN</text>
+        <text x="320" y="181" text-anchor="middle" fill="#BAE6FD" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="13" letter-spacing="6" class="neon-word-3">BOUTIQUES • SHOPS • SUPERMARKETS</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- DIAGONAL SWEEP TRANSITION -->
+  <div id="ag-sweep"></div>
+
+  <!-- =====================================================================
+       2. TOP BAR (CLEAN WHITE/BLUE/CORAL)
+       ===================================================================== -->
+  <header class="fixed top-4 inset-x-0 z-50 px-3 sm:px-6">
+    <nav class="max-w-7xl mx-auto ag-glass rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-xl">
+      <button type="button" onclick="goAg('home')" class="ag-btn flex items-center gap-3 text-left">
+        <div id="ag-logo" class="relative w-10 h-10 flex items-center justify-center shrink-0">
+          <svg class="ag-orbit absolute inset-0 w-full h-full" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="21" stroke="#38BDF8" stroke-width="2" stroke-dasharray="10 6" />
+          </svg>
+          <div class="ag-pulse w-7 h-7 rounded-full bg-gradient-to-tr from-azure-600 to-coral-500 text-white font-display font-extrabold text-sm flex items-center justify-center">A</div>
+        </div>
+        <div class="leading-none">
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-wide uppercase block">AGNESS <span class="text-azure-500 dark:text-azure-300">GRAPHICS</span></span>
+          <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-coral-500 block">Retail Visuals</span>
+        </div>
+      </button>
+
+      <div class="hidden md:flex items-center gap-5 text-xs font-bold uppercase tracking-widest">
+        <button type="button" onclick="goAg('home')" data-ag="m_home" class="hover:text-azure-400">Home</button>
+        <button type="button" onclick="goAg('gallery')" data-ag="m_gallery" class="hover:text-azure-400">Gallery</button>
+        <button type="button" onclick="goAg('about')" data-ag="m_about" class="hover:text-azure-400">About</button>
+        <button type="button" onclick="goAg('testimonials')" data-ag="m_test" class="hover:text-azure-400">Testimonials</button>
+        <button type="button" onclick="goAg('contact')" data-ag="m_contact" class="hover:text-azure-400">Contacts</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="ag-lang" type="button" class="ag-btn px-3 py-1.5 rounded-full bg-azure-500 text-white text-xs font-extrabold">EN</button>
+        <button id="ag-theme" type="button" aria-label="Theme" class="ag-btn p-2 rounded-full ag-glass text-azure-400">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="ag-cart-btn" type="button" class="ag-btn flex items-center gap-1 px-3 py-1.5 rounded-full bg-coral-500 text-white text-xs font-extrabold">
+          <span>✦</span><span id="ag-cart-num">0</span>
+        </button>
+        <button id="ag-ham-open" type="button" aria-label="Menu" class="ag-btn p-2 rounded-full bg-azure-600 text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       3. RIGHT-SLIDE HAMBURGER DRAWER
+       ===================================================================== -->
+  <div id="ag-ham-ov" class="fixed inset-0 z-[90] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="ag-ham-drawer" class="fixed top-0 right-0 bottom-0 z-[95] w-80 max-w-[88vw] bg-chalk-100 dark:bg-chalk-950 border-l-2 border-azure-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-azure-400/25 flex items-center justify-between">
+      <div>
+        <p class="font-display font-extrabold text-lg uppercase">AGNESS <span class="text-coral-500">GRAPHICS</span></p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-azure-400">Studio Menu</p>
+      </div>
+      <button id="ag-ham-close" type="button" class="ag-btn w-9 h-9 rounded-full bg-coral-500 text-white font-bold">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-2.5">
+      <button type="button" onclick="goAg('home');closeAgH()" class="ag-btn w-full text-left px-4 py-3 rounded-2xl bg-azure-500 text-white font-display font-bold flex justify-between"><span data-ag="m_home">Home</span><span>⌂</span></button>
+      <button type="button" onclick="goAg('gallery');closeAgH()" class="ag-btn w-full text-left px-4 py-3 rounded-2xl ag-glass font-display font-bold flex justify-between"><span data-ag="m_gallery">Gallery</span><span>→</span></button>
+      <button type="button" onclick="goAg('about');closeAgH()" class="ag-btn w-full text-left px-4 py-3 rounded-2xl ag-glass font-display font-bold flex justify-between"><span data-ag="m_about">About</span><span>→</span></button>
+      <button type="button" onclick="goAg('testimonials');closeAgH()" class="ag-btn w-full text-left px-4 py-3 rounded-2xl ag-glass font-display font-bold flex justify-between"><span data-ag="m_test">Testimonials</span><span>→</span></button>
+      <button type="button" onclick="goAg('contact');closeAgH()" class="ag-btn w-full text-left px-4 py-3 rounded-2xl ag-glass font-display font-bold flex justify-between"><span data-ag="m_contact">Contacts</span><span>→</span></button>
+
+      <div class="pt-4 grid grid-cols-2 gap-2">
+        <button type="button" onclick="flipAgLang()" class="ag-btn py-2.5 rounded-xl bg-azure-500/15 border border-azure-400 text-xs font-extrabold" data-ag="sw_lang">Kiswahili / EN</button>
+        <button type="button" onclick="flipAgTheme()" class="ag-btn py-2.5 rounded-xl ag-glass text-xs font-extrabold" data-ag="sw_theme">Dark / Light</button>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-azure-400/25 grid grid-cols-2 gap-2">
+      <button type="button" onclick="waAg(AL[lang].wa_hi)" class="ag-btn soc-wa py-2.5 text-xs font-extrabold">WhatsApp</button>
+      <a id="ad-tt" href="#contact" target="_blank" class="ag-btn soc-tt py-2.5 text-xs font-extrabold text-center">TikTok</a>
+      <a id="ad-ig" href="#contact" target="_blank" class="ag-btn soc-ig py-2.5 text-xs font-extrabold text-center">Instagram</a>
+      <a id="ad-x" href="#contact" target="_blank" class="ag-btn soc-x py-2.5 text-xs font-extrabold text-center">X</a>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       4. MAIN VIEWS
+       ===================================================================== -->
+  <main class="min-h-screen">
+
+    <!-- ================= HOME: LONG SCROLL + SCROLL-DOWN CUE ================= -->
+    <div id="view-home" class="ag-view active">
+      <section class="pt-28 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="ag-glass rounded-[2.4rem] p-7 sm:p-12 grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+              <span class="inline-block px-4 py-1 rounded-full bg-coral-500 text-white text-xs font-extrabold uppercase tracking-widest" data-ag="h_badge">✦ White • Blue • Coral</span>
+              <h1 class="font-display font-extrabold text-5xl sm:text-7xl leading-[0.95] uppercase">
+                AGNESS <span class="text-azure-500 dark:text-azure-300">GRAPHICS</span>
+              </h1>
+              <p class="font-tech text-lg sm:text-xl opacity-90 max-w-xl" data-ag="h_sub">High-impact flyers, price tags, banners, packaging, and social promos for boutiques, shops, supermarkets, and clothing stores.</p>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <a href="#ag-catalog" class="ag-btn px-7 py-3.5 rounded-full bg-azure-500 text-white font-extrabold text-sm" data-ag="h_cta">Browse Design Packs ↓</a>
+                <button type="button" onclick="goAg('gallery')" class="ag-btn px-6 py-3.5 rounded-full bg-coral-500 text-white font-extrabold text-sm" data-ag="h_gal">Full Gallery →</button>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" onclick="waAg(AL[lang].wa_hi)" class="ag-btn soc-wa px-5 py-2 text-xs font-extrabold">WhatsApp</button>
+                <a id="ah-tt" href="#contact" target="_blank" class="ag-btn soc-tt px-5 py-2 text-xs font-extrabold">TikTok</a>
+                <a id="ah-ig" href="#contact" target="_blank" class="ag-btn soc-ig px-5 py-2 text-xs font-extrabold">Instagram</a>
+                <a id="ah-x" href="#contact" target="_blank" class="ag-btn soc-x px-5 py-2 text-xs font-extrabold">X</a>
+              </div>
+
+              <!-- Distinct Scroll-Down Pulse Line -->
+              <a href="#ag-catalog" class="inline-flex items-center gap-3 pt-3 text-xs font-bold uppercase tracking-[0.25em] text-azure-400">
+                <span class="w-10 h-10 rounded-full border-2 border-coral-400 flex items-center justify-center animate-pulse">↓</span>
+                <span data-ag="scroll_cue">Scroll Into The Studio</span>
+              </a>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+              <div class="ag-card h-72 rounded-3xl overflow-hidden border-2 border-azure-400 cursor-pointer" onclick="goAg('gallery')">
+                <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=85" alt="Boutique Graphics" class="w-full h-full object-cover"/>
+              </div>
+              <div class="ag-card h-72 rounded-3xl overflow-hidden border-2 border-coral-400 cursor-pointer" onclick="goAg('gallery')">
+                <img src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=85" alt="Supermarket Signage" class="w-full h-full object-cover"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARQUEE -->
+      <div class="bg-gradient-to-r from-azure-600 via-azure-400 to-coral-500 text-white py-2.5 overflow-hidden font-display font-bold text-xs tracking-[0.25em] uppercase">
+        <div class="ag-marquee flex gap-10">
+          <span>✦ Boutique Flyers</span><span>✦ Supermarket Promos</span><span>✦ Clothing Tags</span><span>✦ Shop Banners</span><span>✦ Logo Kits</span><span>✦ Price Posters</span>
+          <span>✦ Boutique Flyers</span><span>✦ Supermarket Promos</span><span>✦ Clothing Tags</span><span>✦ Shop Banners</span><span>✦ Logo Kits</span><span>✦ Price Posters</span>
+        </div>
+      </div>
+
+      <!-- LONG SCROLL CATALOG -->
+      <section id="ag-catalog" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 ag-rev">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-coral-500" data-ag="cat_ey">Ready-to-Brand Packs</p>
+              <h2 class="font-display font-extrabold text-4xl sm:text-5xl uppercase mt-1" data-ag="cat_t">Graphic Design Catalog</h2>
+            </div>
+            <div id="ag-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+          <div id="ag-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS PREVIEW -->
+      <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="font-display font-extrabold text-4xl uppercase text-center mb-10 ag-rev" data-ag="rev_t">Shop Owner Feedback</h2>
+          <div class="grid md:grid-cols-3 gap-6 ag-rev">
+            <div class="ag-glass p-7 rounded-3xl"><p class="text-coral-400 mb-2">★★★★★</p><p class="text-sm opacity-90 mb-3">"Our boutique sale posters brought walk-in customers the same afternoon."</p><p class="font-display font-bold text-xs text-azure-400">— Amina S., Boutique</p></div>
+            <div class="ag-glass p-7 rounded-3xl"><p class="text-coral-400 mb-2">★★★★★</p><p class="text-sm opacity-90 mb-3">"Clear aisle headers and weekend promo cards for our mini-supermarket."</p><p class="font-display font-bold text-xs text-azure-400">— Joseph M., Supermarket</p></div>
+            <div class="ag-glass p-7 rounded-3xl"><p class="text-coral-400 mb-2">★★★★★</p><p class="text-sm opacity-90 mb-3">"Sharp clothing hangtags and WhatsApp story templates every week."</p><p class="font-display font-bold text-xs text-azure-400">— Neema R., Clothing Shop</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED GALLERY ================= -->
+    <div id="view-gallery" class="ag-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="goAg('home')" class="ag-btn px-5 py-2.5 rounded-full bg-azure-500 text-white text-xs font-extrabold">← Back to Home</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="goAg('about')" class="ag-btn px-4 py-2 rounded-full ag-glass text-xs font-bold">About →</button>
+              <button type="button" onclick="goAg('contact')" class="ag-btn px-4 py-2 rounded-full bg-coral-500 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display font-extrabold text-4xl sm:text-6xl uppercase" data-ag="m_gallery">Design Gallery</h2>
+          <div id="ag-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED ABOUT ================= -->
+    <div id="view-about" class="ag-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="goAg('home')" class="ag-btn px-5 py-2.5 rounded-full bg-azure-500 text-white text-xs font-extrabold">← Back to Home</button>
+            <button type="button" onclick="goAg('testimonials')" class="ag-btn px-4 py-2 rounded-full ag-glass text-xs font-bold">Testimonials →</button>
+          </div>
+          <div class="ag-glass rounded-[2.4rem] p-8 sm:p-12 space-y-6">
+            <h2 class="font-display font-extrabold text-4xl sm:text-6xl uppercase">About <span class="text-coral-500">Agness</span></h2>
+            <p class="text-base opacity-90 leading-relaxed" data-ag="about_p">Agness Graphic Design crafts crisp, print-ready and social-ready visual packs built specifically for boutiques, retail shops, supermarkets, and clothing businesses.</p>
+            <div class="grid sm:grid-cols-3 gap-4 pt-2">
+              <div class="p-6 rounded-2xl bg-azure-500/15 border border-azure-400/40"><p class="font-display text-3xl font-extrabold text-azure-400">300 DPI</p><p class="text-xs font-bold mt-1">Print & Digital Ready</p></div>
+              <div class="p-6 rounded-2xl bg-coral-500/15 border border-coral-400/40"><p class="font-display text-3xl font-extrabold text-coral-400">24–48h</p><p class="text-xs font-bold mt-1">Fast Turnaround</p></div>
+              <div class="p-6 rounded-2xl ag-glass"><p class="font-display text-3xl font-extrabold">Custom</p><p class="text-xs font-bold mt-1">Shop Name & Colors</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED TESTIMONIALS ================= -->
+    <div id="view-testimonials" class="ag-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="goAg('home')" class="ag-btn px-5 py-2.5 rounded-full bg-azure-500 text-white text-xs font-extrabold">← Back to Home</button>
+            <button type="button" onclick="goAg('contact')" class="ag-btn px-4 py-2 rounded-full bg-coral-500 text-white text-xs font-bold">Contacts →</button>
+          </div>
+          <h2 class="font-display font-extrabold text-4xl sm:text-6xl uppercase" data-ag="m_test">Client Testimonials</h2>
+          <div id="ag-test-grid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED CONTACTS ================= -->
+    <div id="view-contact" class="ag-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="goAg('home')" class="ag-btn px-5 py-2.5 rounded-full bg-azure-500 text-white text-xs font-extrabold">← Back to Home</button>
+            <button type="button" onclick="goAg('gallery')" class="ag-btn px-4 py-2 rounded-full ag-glass text-xs font-bold">Gallery →</button>
+          </div>
+          <div class="ag-glass rounded-[2.4rem] p-8 sm:p-12 text-center space-y-6">
+            <h2 class="font-display font-extrabold text-4xl sm:text-5xl uppercase" data-ag="m_contact">Contact Agness Graphic Design</h2>
+            <p class="opacity-85 max-w-xl mx-auto">Send your shop name, promo text, or logo request on WhatsApp, TikTok, Instagram, or X.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button type="button" onclick="waAg(AL[lang].wa_hi)" class="ag-btn soc-wa px-7 py-4 font-extrabold text-sm">WhatsApp</button>
+              <a id="ac-tt" href="#contact" target="_blank" class="ag-btn soc-tt px-7 py-4 font-extrabold text-sm">TikTok</a>
+              <a id="ac-ig" href="#contact" target="_blank" class="ag-btn soc-ig px-7 py-4 font-extrabold text-sm">Instagram</a>
+              <a id="ac-x" href="#contact" target="_blank" class="ag-btn soc-x px-7 py-4 font-extrabold text-sm">X</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-chalk-950 text-chalk-100 border-t-2 border-azure-400 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-display font-extrabold text-2xl uppercase">AGNESS <span class="text-coral-400">GRAPHICS</span></p>
+        <p class="text-xs text-azure-300 mt-1">Boutiques • Shops • Supermarkets • Clothing</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="waAg(AL[lang].wa_hi)" class="ag-btn soc-wa px-4 py-2 text-xs font-extrabold">WhatsApp</button>
+        <a id="af-tt" href="#contact" target="_blank" class="ag-btn soc-tt px-4 py-2 text-xs font-extrabold">TikTok</a>
+        <a id="af-ig" href="#contact" target="_blank" class="ag-btn soc-ig px-4 py-2 text-xs font-extrabold">Instagram</a>
+        <a id="af-x" href="#contact" target="_blank" class="ag-btn soc-x px-4 py-2 text-xs font-extrabold">X</a>
+      </div>
+      <p class="text-xs opacity-70">© <span id="ag-yr"></span> Agness Graphic Design</p>
+    </div>
+  </footer>
+
+  <!-- ORDER BAG DRAWER -->
+  <div id="ag-cart-ov" class="fixed inset-0 z-[110] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="ag-cart-drawer" class="fixed top-0 right-0 bottom-0 z-[120] w-full max-w-md bg-chalk-100 dark:bg-chalk-950 border-l-2 border-coral-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-azure-400/25 flex items-center justify-between">
+      <h3 class="font-display font-extrabold text-xl uppercase" data-ag="bag_t">Design Order Bag</h3>
+      <button id="ag-cart-close" type="button" class="ag-btn w-9 h-9 rounded-full bg-coral-500 text-white font-bold">✕</button>
+    </div>
+    <div id="ag-cart-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-azure-400/25 space-y-3">
+      <div class="flex justify-between font-display font-bold text-lg">
+        <span data-ag="total">Total</span><span id="ag-cart-total" class="text-coral-400">TSh 0</span>
+      </div>
+      <button id="ag-cart-wa" type="button" class="ag-btn soc-wa w-full py-3.5 font-extrabold text-sm" data-ag="checkout">Order on WhatsApp</button>
+    </div>
+  </aside>
+
+  <div id="ag-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[160] px-5 py-3 rounded-full bg-azure-500 text-white font-extrabold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+  <!-- =====================================================================
+       EASY CONFIG: SWAP LOGO, SOCIALS & DESIGN PACKS ANYTIME
+       ===================================================================== -->
+  <script>
+    const AGNESS_CONFIG = {
+      name: "Agness Graphic Design",
+      logoUrl: "", // Put custom logo URL here anytime
+      whatsapp: "255700000000",
+      currency: "TSh",
+      socials: {
+        tiktok: "https://tiktok.com/@agnessgraphics",
+        instagram: "https://instagram.com/agnessgraphics",
+        x: "https://x.com/agnessgraphics"
+      }
+    };
+
+    const PACKS = [
+      { id: 1, cat: "Boutiques", price: 35000, name: { en: "Boutique Launch Flyer Kit", sw: "Kifurushi cha Tangazo la Boutique" }, img: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=85" },
+      { id: 2, cat: "Supermarkets", price: 55000, name: { en: "Supermarket Aisle & Promo Pack", sw: "Bango na Punguzo la Supermarket" }, img: "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=800&q=85" },
+      { id: 3, cat: "Clothing", price: 30000, name: { en: "Clothing Hangtag & Size Labels", sw: "Lebo na Tag za Mavazi" }, img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=85" },
+      { id: 4, cat: "Shops", price: 42000, name: { en: "Shopfront Roll-Up Banner", sw: "Bango la Mlango wa Duka" }, img: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=85" },
+      { id: 5, cat: "Boutiques", price: 40000, name: { en: "VIP Lookbook Story Templates", sw: "Violezo vya WhatsApp & IG" }, img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=85" },
+      { id: 6, cat: "Supermarkets", price: 48000, name: { en: "Weekend Basket Offer Posters", sw: "Mabango ya Ofa za Wikiendi" }, img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=85" },
+      { id: 7, cat: "Clothing", price: 38000, name: { en: "Streetwear Drop Cover Art", sw: "Kava la Toleo la Mavazi" }, img: "https://images.unsplash.com/photo-1516762689617-1d7cff473d7e?auto=format&fit=crop&w=800&q=85" },
+      { id: 8, cat: "Shops", price: 45000, name: { en: "Price List & Receipt Header Kit", sw: "Orodha ya Bei na Risiti" }, img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=85" }
+    ];
+
+    const AG_GALLERY = [
+      { title: "Boutique Grand Opening", img: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=850&q=85" },
+      { title: "Supermarket Shelf Signage", img: "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=850&q=85" },
+      { title: "Clothing Tag System", img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=850&q=85" },
+      { title: "Retail Window Display", img: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=850&q=85" },
+      { title: "Grocery Promo Sheet", img: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=850&q=85" },
+      { title: "Checkout Counter Visuals", img: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=850&q=85" }
+    ];
+
+    const AG_TEST = [
+      { name: "Grace K.", quote: "Clean blue-and-white promo flyers made our boutique sales jump.", img: "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=650&q=80" },
+      { name: "David P.", quote: "Supermarket aisle signs are readable from across the floor.", img: "https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=650&q=80" },
+      { name: "Farida M.", quote: "Clothing tags and bags finally look like a real chain brand.", img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=650&q=80" }
+    ];
+
+    const AL = {
+      en: {
+        m_home: "Home", m_gallery: "Gallery", m_about: "About", m_test: "Testimonials", m_contact: "Contacts",
+        sw_lang: "Kiswahili / EN", sw_theme: "Dark / Light",
+        h_badge: "✦ White • Blue • Coral", h_sub: "High-impact flyers, price tags, banners, packaging, and social promos for boutiques, shops, supermarkets, and clothing stores.",
+        h_cta: "Browse Design Packs ↓", h_gal: "Full Gallery →", scroll_cue: "Scroll Into The Studio",
+        cat_ey: "Ready-to-Brand Packs", cat_t: "Graphic Design Catalog", rev_t: "Shop Owner Feedback",
+        about_p: "Agness Graphic Design crafts crisp, print-ready and social-ready visual packs built specifically for boutiques, retail shops, supermarkets, and clothing businesses.",
+        bag_t: "Design Order Bag", total: "Total", checkout: "Order on WhatsApp", empty: "No design packs selected yet.", add: "+ Select Pack",
+        wa_hi: "Hello Agness Graphic Design! I need graphics for my shop/boutique/supermarket."
+      },
+      sw: {
+        m_home: "Nyumbani", m_gallery: "Picha", m_about: "Kuhusu Sisi", m_test: "Maoni", m_contact: "Mawasiliano",
+        sw_lang: "Switch English", sw_theme: "Giza / Mwanga",
+        h_badge: "✦ Nyeupe • Bluu • Coral", h_sub: "Vipeperushi, lebo, mabango na matangazo ya boutique, maduka na supermarkets.",
+        h_cta: "Tazama Vifurushi ↓", h_gal: "Picha Zaidi →", scroll_cue: "Shuka Chini",
+        cat_ey: "Vifurushi Tayari", cat_t: "Orodha ya Graphics", rev_t: "Maoni ya Wateja",
+        about_p: "Agness Graphic Design hutengeneza michoro bora na safi kwa maduka, boutiques na supermarkets.",
+        bag_t: "Mfuko wa Oda", total: "Jumla", checkout: "Agiza WhatsApp", empty: "Hujachagua kifurushi bado.", add: "+ Chagua",
+        wa_hi: "Habari Agness Graphic Design! Nahitaji graphics za biashara yangu."
+      }
+    };
+
+    let lang = "en", view = "home", cat = "All", cart = [], bgIdx = 0;
+
+    setInterval(() => {
+      const slides = document.querySelectorAll(".ag-slide");
+      if (!slides.length) return;
+      slides[bgIdx].classList.remove("active");
+      bgIdx = (bgIdx + 1) % slides.length;
+      slides[bgIdx].classList.add("active");
+    }, 5200);
+
+    window.addEventListener("scroll", () => {
+      const d = document.documentElement;
+      const pct = (d.scrollTop / (d.scrollHeight - d.clientHeight || 1)) * 100;
+      document.getElementById("ag-gauge").style.width = `${pct}%`;
+      const shift = Math.round(d.scrollTop * 0.14);
+      document.querySelectorAll(".ag-slide").forEach(s => s.style.setProperty("--ag-y", `${-shift}px`));
+    });
+
+    window.addEventListener("load", () => {
+      document.getElementById("ag-yr").textContent = new Date().getFullYear();
+      if (AGNESS_CONFIG.logoUrl) document.getElementById("ag-logo").innerHTML = `<img src="${AGNESS_CONFIG.logoUrl}" class="w-9 h-9 rounded-full object-cover"/>`;
+      ["ad-tt","ah-tt","ac-tt","af-tt"].forEach(id => { const el=document.getElementById(id); if(el) el.href=AGNESS_CONFIG.socials.tiktok; });
+      ["ad-ig","ah-ig","ac-ig","af-ig"].forEach(id => { const el=document.getElementById(id); if(el) el.href=AGNESS_CONFIG.socials.instagram; });
+      ["ad-x","ah-x","ac-x","af-x"].forEach(id => { const el=document.getElementById(id); if(el) el.href=AGNESS_CONFIG.socials.x; });
+
+      setTimeout(() => document.getElementById("neon-preloader").classList.add("done"), 2350);
+      applyAg(); renderAgGallery(); renderAgTest(); obsAg();
+    });
+
+    function obsAg() {
+      const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("on"); io.unobserve(x.target); } }), { threshold: 0.12 });
+      document.querySelectorAll(".ag-rev").forEach(el => io.observe(el));
+    }
+
+    function goAg(next) {
+      if (next === view) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      const sw = document.getElementById("ag-sweep");
+      sw.classList.add("active");
+      setTimeout(() => {
+        document.querySelectorAll(".ag-view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + next)?.classList.add("active");
+        view = next;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        sw.classList.remove("active");
+        setTimeout(obsAg, 120);
+      }, 460);
+    }
+
+    const agh = document.getElementById("ag-ham-drawer"), agho = document.getElementById("ag-ham-ov");
+    function closeAgH() { agh.classList.add("translate-x-full"); agho.classList.add("hidden"); }
+    document.getElementById("ag-ham-open").addEventListener("click", () => { agho.classList.remove("hidden"); agh.classList.remove("translate-x-full"); });
+    document.getElementById("ag-ham-close").addEventListener("click", closeAgH);
+    agho.addEventListener("click", closeAgH);
+
+    function applyAg() {
+      document.documentElement.lang = lang;
+      document.getElementById("ag-lang").textContent = lang.toUpperCase();
+      document.querySelectorAll("[data-ag]").forEach(el => { const k = el.getAttribute("data-ag"); if (AL[lang][k]) el.textContent = AL[lang][k]; });
+      renderAgFilters(); renderAgPacks(); renderAgCart();
+    }
+    function flipAgLang() { lang = lang === "en" ? "sw" : "en"; applyAg(); agToast(lang === "sw" ? "Kiswahili" : "English"); }
+    function flipAgTheme() { document.documentElement.classList.toggle("dark"); }
+    document.getElementById("ag-lang").addEventListener("click", flipAgLang);
+    document.getElementById("ag-theme").addEventListener("click", flipAgTheme);
+
+    function renderAgFilters() {
+      const cats = ["All", "Boutiques", "Shops", "Supermarkets", "Clothing"];
+      document.getElementById("ag-filters").innerHTML = cats.map(c =>
+        `<button type="button" onclick="setAgCat('${c}')" class="ag-btn shrink-0 px-4 py-2 rounded-full text-xs font-extrabold border ${cat===c ? 'bg-azure-500 text-white border-azure-500' : 'ag-glass'}">${c}</button>`
+      ).join("");
+    }
+    function setAgCat(c) { cat = c; renderAgFilters(); renderAgPacks(); }
+
+    function renderAgPacks() {
+      const list = PACKS.filter(p => cat === "All" || p.cat === cat);
+      document.getElementById("ag-grid").innerHTML = list.map(p => `
+        <article class="ag-card ag-glass rounded-3xl overflow-hidden flex flex-col">
+          <div class="relative aspect-[4/5] overflow-hidden bg-slate-900">
+            <img src="${p.img}" alt="${p.name[lang]}" loading="lazy" class="w-full h-full object-cover"/>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-coral-500 text-white text-[10px] font-extrabold uppercase">${p.cat}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base">${p.name[lang]}</h3>
+              <p class="font-extrabold text-azure-500 dark:text-azure-300 mt-1">${AGNESS_CONFIG.currency} ${p.price.toLocaleString()}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addAgCart(${p.id})" class="ag-btn flex-1 py-2.5 rounded-full bg-azure-500 text-white font-extrabold text-xs">${AL[lang].add}</button>
+              <button type="button" onclick="waAg('Hello Agness Graphic Design! ${p.name.en}')" class="ag-btn soc-wa px-4 font-extrabold text-xs">WA</button>
+            </div>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderAgGallery() {
+      document.getElementById("ag-gallery-grid").innerHTML = AG_GALLERY.map(g => `
+        <div class="ag-card relative h-80 rounded-3xl overflow-hidden border-2 border-azure-400/50 cursor-pointer" onclick="waAg('Hello Agness Graphic Design! ${g.title}')">
+          <img src="${g.img}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover"/>
+          <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 to-transparent text-white">
+            <p class="font-display font-bold text-base">${g.title}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderAgTest() {
+      document.getElementById("ag-test-grid").innerHTML = AG_TEST.map(t => `
+        <div class="ag-card ag-glass rounded-3xl overflow-hidden flex flex-col">
+          <img src="${t.img}" alt="${t.name}" loading="lazy" class="w-full h-48 object-cover"/>
+          <div class="p-6 space-y-2">
+            <p class="text-coral-400 text-sm">★★★★★</p>
+            <p class="text-sm opacity-90">"${t.quote}"</p>
+            <p class="font-display font-bold text-xs text-azure-400">— ${t.name}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function addAgCart(id) {
+      const p = PACKS.find(x => x.id === id), ex = cart.find(x => x.id === id);
+      if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+      renderAgCart(); agToast(`✦ ${p.name[lang]}`);
+    }
+    function chAgQ(id, d) {
+      const it = cart.find(x => x.id === id); if (!it) return;
+      it.qty += d; if (it.qty <= 0) cart = cart.filter(x => x.id !== id);
+      renderAgCart();
+    }
+    function renderAgCart() {
+      document.getElementById("ag-cart-num").textContent = cart.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("ag-cart-total").textContent = `${AGNESS_CONFIG.currency} ${cart.reduce((s, x) => s + x.price * x.qty, 0).toLocaleString()}`;
+      const el = document.getElementById("ag-cart-list");
+      if (!cart.length) { el.innerHTML = `<p class="text-center py-10 opacity-70 text-sm">${AL[lang].empty}</p>`; return; }
+      el.innerHTML = cart.map(i => `
+        <div class="ag-glass rounded-2xl p-3 flex gap-3 items-center">
+          <img src="${i.img}" class="w-14 h-16 object-cover rounded-xl"/>
+          <div class="flex-1 min-w-0">
+            <p class="font-display font-bold text-xs truncate">${i.name[lang]}</p>
+            <p class="text-xs font-extrabold text-coral-400">${AGNESS_CONFIG.currency} ${i.price.toLocaleString()}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <button type="button" onclick="chAgQ(${i.id},-1)" class="w-6 h-6 rounded-full border border-azure-400 text-xs font-bold">−</button>
+              <span class="text-xs font-bold">${i.qty}</span>
+              <button type="button" onclick="chAgQ(${i.id},1)" class="w-6 h-6 rounded-full bg-coral-500 text-white text-xs font-bold">+</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+    const cd = document.getElementById("ag-cart-drawer"), co = document.getElementById("ag-cart-ov");
+    document.getElementById("ag-cart-btn").addEventListener("click", () => { co.classList.remove("hidden"); cd.classList.remove("translate-x-full"); });
+    document.getElementById("ag-cart-close").addEventListener("click", () => { co.classList.add("hidden"); cd.classList.add("translate-x-full"); });
+    co.addEventListener("click", () => { co.classList.add("hidden"); cd.classList.add("translate-x-full"); });
+    document.getElementById("ag-cart-wa").addEventListener("click", () => {
+      if (!cart.length) return agToast(AL[lang].empty);
+      const txt = cart.map(i => `• ${i.name[lang]} x${i.qty} = ${AGNESS_CONFIG.currency} ${(i.price*i.qty).toLocaleString()}`).join("\n");
+      waAg(`Hello ${AGNESS_CONFIG.name}!\n\n${txt}`);
+    });
+
+    function waAg(msg) { window.open(`https://wa.me/${AGNESS_CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); }
+    function agToast(msg) {
+      const t = document.getElementById("ag-toast");
+      t.textContent = msg; t.classList.remove("opacity-0","translate-y-4"); t.classList.add("opacity-100","translate-y-0");
+      clearTimeout(window.__agt); window.__agt = setTimeout(() => { t.classList.add("opacity-0","translate-y-4"); t.classList.remove("opacity-100","translate-y-0"); }, 2000);
+    }
+  </script>
+</body>
+</html>
